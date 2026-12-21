@@ -68,7 +68,11 @@ struct OpenStatesClient {
     }
 
     func bill(id: String) async throws -> Bill {
-        return try await get("/bills/" + id, queryItems: [URLQueryItem(name: "include", value: "actions"), URLQueryItem(name: "include", value: "sponsorships")])
+        let items = [
+            URLQueryItem(name: "include", value: "actions"),
+            URLQueryItem(name: "include", value: "sponsorships")
+        ]
+        return try await get("/bills/" + id, queryItems: items)
     }
 
     func jurisdictions() async throws -> [Jurisdiction] {
