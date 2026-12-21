@@ -1,0 +1,6 @@
+Secrets.xcconfig
+xcuserdata/
+DerivedData/
+build/
+buildServer.json
+.DS_Store
