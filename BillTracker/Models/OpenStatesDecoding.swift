@@ -2,7 +2,7 @@ import Foundation
 
 /// Open States mixes full timestamps ("2026-12-05T10:43:23.221947+00:00")
 /// with plain days ("2026-05-18").
-enum OpenStatesDate {
+nonisolated enum OpenStatesDate {
     static func parse(_ string: String) -> Date? {
         let withFraction = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
         if let date = try? withFraction.parse(string) {
