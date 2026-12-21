@@ -72,7 +72,24 @@ struct OpenStatesClient {
     }
 
     func jurisdictions() async throws -> [Jurisdiction] {
-        fatalError("TODO")
+        var all: [Jurisdiction] = []
+        var page = 1
+        var maxPage = 1
+        repeat {
+            let items = [
+                URLQueryItem(name: "classification", value: "state"),
+                URLQueryItem(name: "per_page", value: "52"),
+                URLQueryItem(name: "page", value: String(page))
+            ]
+            let response: Page<Jurisdiction> = try await get("/jurisdictions", queryItems: items)
+
+            all.append(contentsOf: response.results)
+            maxPage = response.pagination.maxPage
+
+            page += 1
+        } while page <= maxPage
+
+        return all
     }
 
     func searchBills(jurisdiction: String, query: String, page: Int) async throws -> Page<Bill> {
