@@ -24,12 +24,11 @@ final class SearchViewModel {
 
     private var page = 1
     private var maxPage = 1
+    /// The keyword of the search on screen. Later pages must use this, not `query`,
+    /// which changes as the user types before pressing Search.
+    private var activeQuery = ""
     private var searchTask: Task<Void, Never>?
     private let client = OpenStatesClient()
-
-    var canSearch: Bool {
-        selectedJurisdictionID != nil
-    }
 
     var hasMorePages: Bool {
         page < maxPage
@@ -71,6 +70,7 @@ final class SearchViewModel {
         phase = .loading
         results = []
         let query = query.trimmingCharacters(in: .whitespaces)
+        activeQuery = query
 
         searchTask = Task {
             do {
@@ -97,7 +97,7 @@ final class SearchViewModel {
         do {
             let response = try await client.searchBills(
                 jurisdiction: jurisdiction,
-                query: query.trimmingCharacters(in: .whitespaces),
+                query: activeQuery,
                 page: page + 1
             )
             results += response.results
