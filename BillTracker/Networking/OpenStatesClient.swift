@@ -29,6 +29,7 @@ enum OpenStatesError: LocalizedError {
 struct OpenStatesClient {
     private let baseURL = URL(string: "https://v3.openstates.org")!
 
+    /// Generic get func that can handle the requests of the 3 public functions
     private func get<T: Decodable>(_ path: String, queryItems: [URLQueryItem]) async throws -> T {
         // Ensure API key is entered
         guard let key = APIKey.openStates, !key.isEmpty
@@ -80,6 +81,9 @@ struct OpenStatesClient {
         var all: [Jurisdiction] = []
         var page = 1
         var maxPage = 1
+        /* loops because API caps per_page at 52
+         but there are 56 states, DC, and territories
+         so it takes 2 pages */
         repeat {
             let items = [
                 URLQueryItem(name: "classification", value: "state"),
@@ -104,8 +108,9 @@ struct OpenStatesClient {
             URLQueryItem(name: "include", value: "actions"),
             URLQueryItem(name: "include", value: "sponsorships"),
             URLQueryItem(name: "page", value: String(page)),
-            URLQueryItem(name: "per_page", value: "20")
+            URLQueryItem(name: "per_page", value: "20") // max value is 20 in API, 21 returns a 400
         ]
+        // Added only upon user input, as just a jurisdiction is a valid search
         if !query.isEmpty {
             items.append(URLQueryItem(name: "q", value: query))
         }

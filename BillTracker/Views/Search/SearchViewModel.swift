@@ -45,7 +45,8 @@ final class SearchViewModel {
 
         if let data = try? Data(contentsOf: jurisdictionsCacheURL),
            let cached = try? JSONDecoder().decode([Jurisdiction].self, from: data),
-           !cached.isEmpty {
+           !cached.isEmpty
+        {
             jurisdictions = cached
             return
         }
@@ -112,5 +113,16 @@ final class SearchViewModel {
     func showPreviewResults(_ bills: [Bill]) {
         results = bills
         phase = .loaded
+    }
+
+    /// For Resetting the Search Window
+    func reset() {
+        searchTask?.cancel() // first, to cancel out any search currently still happening
+        searchTask = nil
+        selectedJurisdictionID = nil
+        query = ""
+        results = []
+        page = 1; maxPage = 1; activeQuery = ""
+        phase = .idle
     }
 }

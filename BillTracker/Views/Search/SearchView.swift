@@ -47,6 +47,12 @@ struct SearchView: View {
         .navigationDestination(for: Bill.self) { bill in
             BillDetailView(billId: bill.id)
         }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Reset") { viewModel.reset() }
+                    .disabled(viewModel.selectedJurisdictionID == nil && viewModel.query.isEmpty)
+            }
+        }
         .searchable(
             text: $viewModel.query,
             placement: .navigationBarDrawer(displayMode: .always),

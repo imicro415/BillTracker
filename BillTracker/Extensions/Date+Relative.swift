@@ -1,5 +1,6 @@
 import Foundation
 
+/// Extension of Date struct to allow for a relativeLabel with a custom return
 extension Date {
     var relativeLabel: String {
         let formatter = RelativeDateTimeFormatter()
