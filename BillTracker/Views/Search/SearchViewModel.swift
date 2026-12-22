@@ -35,11 +35,29 @@ final class SearchViewModel {
         page < maxPage
     }
 
+    /// Where the state list is saved after the first fetch. The Caches folder is meant
+    /// for data the app can re-download; if iOS clears it, the next launch fetches again.
+    private let jurisdictionsCacheURL = URL.cachesDirectory.appending(path: "jurisdictions.json")
+
+    /// Uses the saved list when there is one, so the picker works offline and
+    /// launches don't spend API requests on data that almost never changes.
     func loadJurisdictions() async {
         guard jurisdictions.isEmpty else { return }
+
+        if let data = try? Data(contentsOf: jurisdictionsCacheURL),
+           let cached = try? JSONDecoder().decode([Jurisdiction].self, from: data),
+           !cached.isEmpty {
+            jurisdictions = cached
+            return
+        }
+
         do {
             jurisdictions = try await client.jurisdictions()
             jurisdictionError = nil
+            // Saving is best-effort: if it fails, the next launch just fetches again.
+            if let data = try? JSONEncoder().encode(jurisdictions) {
+                try? data.write(to: jurisdictionsCacheURL)
+            }
         } catch {
             jurisdictionError = error.localizedDescription
         }

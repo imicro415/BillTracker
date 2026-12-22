@@ -97,6 +97,18 @@ struct OpenStatesClient {
     }
 
     func searchBills(jurisdiction: String, query: String, page: Int) async throws -> Page<Bill> {
-        fatalError("TODO")
+        var items = [
+            URLQueryItem(name: "jurisdiction", value: jurisdiction),
+            URLQueryItem(name: "sort", value: "updated_desc"),
+            URLQueryItem(name: "include", value: "actions"),
+            URLQueryItem(name: "include", value: "sponsorships"),
+            URLQueryItem(name: "page", value: String(page)),
+            URLQueryItem(name: "per_page", value: "20")
+        ]
+        if !query.isEmpty {
+            items.append(URLQueryItem(name: "q", value: query))
+        }
+
+        return try await get("/bills", queryItems: items)
     }
 }
