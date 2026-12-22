@@ -80,7 +80,11 @@ struct BillDetailView: View {
                 }
                 .padding(.vertical, 4)
             }
-
+            if let summary = bill.summary {
+                Section("Summary") {
+                    Text(summary)
+                }
+            }
             Section("Sponsors") {
                 let sponsors = bill.sponsorships ?? []
                 if sponsors.isEmpty {

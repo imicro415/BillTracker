@@ -36,9 +36,15 @@ struct Bill: Decodable, Identifiable, Hashable {
     // Only present when the request asks for them with `include`.
     let actions: [BillAction]?
     let sponsorships: [Sponsorship]?
+    let abstracts: [BillAbstract]?
 
     var latestActionDay: Date? {
         latestActionDate.flatMap(OpenStatesDate.parse)
+    }
+
+    var summary: String? {
+        guard let text = abstracts?.first?.abstract, !text.isEmpty else { return nil }
+        return text
     }
 }
 
@@ -64,4 +70,8 @@ struct Sponsorship: Decodable, Identifiable, Hashable {
         let name: String
         let party: String
     }
+}
+
+struct BillAbstract: Decodable, Hashable {
+    let abstract: String
 }
